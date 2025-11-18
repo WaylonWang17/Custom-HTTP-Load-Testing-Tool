@@ -15,6 +15,7 @@ func subtract(ch chan int, x int, out chan int){
 }
 
 func main(){
+	//starts channels and operates on each of them independently
 	fmt.Println("Starting channels")
 	var x int
 	fmt.Scanf("%d", &x)
