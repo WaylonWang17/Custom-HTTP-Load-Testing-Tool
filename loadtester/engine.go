@@ -24,3 +24,28 @@ package loadtester
 		wg.Wait()
 	}
 */
+import (
+	"sync"
+	"time"
+)
+
+type Engine struct {
+	users       int
+	duration    time.Duration
+	url         string
+	metrics     *Metrics
+}
+
+func (e *Engine) Run() {
+	//orchestrates the load test - starts timer and loops through all users and adds them to waitgroup. Then runs workers concurerntly so number of workers = number of users. Wait for all waitgroups to finish. 
+	start := time.Now()
+	wg := &sync.WaitGroup{} //pointer form of initializing waitgroups - creates a new waitgroup and get its memory address
+
+	for user := 0; user < e.users; user++{
+		wg.Add(1)
+		go worker(e.url, e.duration, e.metrics, start, wg) //Note: if a WaitGroup is explicitly passed into functions, it should be done by pointer.
+	}
+
+	wg.Wait()
+}
+
