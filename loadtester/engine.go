@@ -30,10 +30,11 @@ import (
 )
 
 type Engine struct {
-	users       int
-	duration    time.Duration
-	url         string
-	metrics     *Metrics
+	//fields are only visible outside of this file if struct fields are capitalized
+	Users       int
+	Duration    time.Duration
+	Url         string
+	Metrics     *Metrics
 }
 
 func (e *Engine) Run() {
@@ -41,11 +42,15 @@ func (e *Engine) Run() {
 	start := time.Now()
 	wg := &sync.WaitGroup{} //pointer form of initializing waitgroups - creates a new waitgroup and get its memory address
 
-	for user := 0; user < e.users; user++{
+	for user := 0; user < e.Users; user++{
 		wg.Add(1)
-		go worker(e.url, e.duration, e.metrics, start, wg) //Note: if a WaitGroup is explicitly passed into functions, it should be done by pointer.
+		go worker(e.Url, e.Duration, e.Metrics, start, wg) //Note: if a WaitGroup is explicitly passed into functions, it should be done by pointer.
 	}
 
 	wg.Wait()
 }
 
+func (e *Engine) PrintSummary() {
+	//engine has its own print summary since it orchestrates the whole thing so we're ensuring encapsulation here
+	e.Metrics.PrintSummary()
+}

@@ -19,11 +19,11 @@ package main
 import(
 	"flag"
 	"time"
-	"fmt"
 	"myloadtester/loadtester"
 )
 
 func main(){
+	//parses flags runs engine and prints summary
 	userPtr := flag.Int("users", 1, "# of vus")
 	durationPtr := flag.String("duration", "0", "test duration")
 	urlPtr := flag.String("url", "", "target URL")
@@ -35,7 +35,10 @@ func main(){
 		panic(err)
 	}
 
-	engine := &loadtester.Engine{*userPtr, duration, *urlPtr, &loadtester.Metrics{}}
+	//creating new engine struct value, gets that engines memory, and assigns it to "engine"
+	//&loadtester.Metrics => new struct with total = 0, success = 0, fail = 0
+	//both engine and metrics are type loadtester since that's the package they're in 
+	engine := &loadtester.Engine{Users: *userPtr, Duration: duration, Url: *urlPtr, Metrics: &loadtester.Metrics{}} //field names "users", "duration", etc so the order of fields are the exact same as the struct
 
 	engine.Run()
 	engine.PrintSummary()
