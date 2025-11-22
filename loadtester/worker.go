@@ -27,16 +27,29 @@ import(
 	"net/http"
 )
 
-func worker(url string, duration time.Duration, m *Metrics, start time.Time, wg *sync.WaitGroup) {
+func worker(url string, duration time.Duration, m *Metrics, start time.Time, wg *sync.WaitGroup, client *http.Client) {
 	//keep performing get requests while start time does not exceed duration and count successes and fails
 	defer wg.Done()
 
 	for time.Since(start) < duration{
-		resp, err := http.Get(url)
-		if err != nil || resp.StatusCode >= 400{
+		req, err := http.NewRequest("GET", url, nil)
+		if err != nil{
+			m.Fail()
+			continue
+		}
+
+		resp, err := client.Do(req)
+		if err != nil {
+            m.Fail()
+            continue
+        }
+
+		if resp.StatusCode >= 400{
 			m.Fail()
 		}else{
 			m.Success()
 		}
+
+		resp.Body.Close()
 	}
 }
