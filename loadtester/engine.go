@@ -27,6 +27,7 @@ package loadtester
 import (
 	"sync"
 	"time"
+	"net/http"
 )
 
 type Engine struct {
@@ -35,6 +36,7 @@ type Engine struct {
 	Duration    time.Duration
 	Url         string
 	Metrics     *Metrics
+	Client 		*http.Client
 }
 
 func (e *Engine) Run() {
