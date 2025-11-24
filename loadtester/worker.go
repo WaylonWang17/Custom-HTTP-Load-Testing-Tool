@@ -38,7 +38,10 @@ func worker(url string, duration time.Duration, m *Metrics, start time.Time, wg 
 			continue
 		}
 
+		reqStart := time.Now()
+
 		resp, err := client.Do(req)
+
 		if err != nil {
             m.Fail()
             continue
@@ -49,7 +52,13 @@ func worker(url string, duration time.Duration, m *Metrics, start time.Time, wg 
 		}else{
 			m.Success()
 		}
+		
+		reqEnd := time.Now()
+
+		latency := reqEnd.Sub(reqStart)
 
 		resp.Body.Close()
+
+		m.RecordLatency(latency)
 	}
 }
