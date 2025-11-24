@@ -28,12 +28,14 @@ package loadtester
 import (
 	"fmt"
 	"sync"
+	"time"
 )
 type Metrics struct{
 	mu sync.Mutex //mutual exclusion lock so only one goroutine at a time can update shared data
 	total int
 	success int
 	fail int
+	latencies []time.Duration
 }
 
 func (m *Metrics) Success(){
@@ -50,6 +52,13 @@ func (m *Metrics) Fail() {
 	defer m.mu.Unlock()
 	m.fail++
 	m.total++
+}
+
+func (m *Metrics) RecordLatency(latency time.Duration){
+	//appends latency to latency slice
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.latencies = append(m.latencies, latency)
 }
 
 func (m *Metrics) PrintSummary() {

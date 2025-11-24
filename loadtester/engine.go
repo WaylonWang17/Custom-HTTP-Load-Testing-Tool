@@ -27,6 +27,7 @@ package loadtester
 import (
 	"sync"
 	"time"
+	"net/http"
 )
 
 type Engine struct {
@@ -35,6 +36,7 @@ type Engine struct {
 	Duration    time.Duration
 	Url         string
 	Metrics     *Metrics
+	Client 		*http.Client
 }
 
 func (e *Engine) Run() {
@@ -44,7 +46,7 @@ func (e *Engine) Run() {
 
 	for user := 0; user < e.Users; user++{
 		wg.Add(1)
-		go worker(e.Url, e.Duration, e.Metrics, start, wg) //Note: if a WaitGroup is explicitly passed into functions, it should be done by pointer.
+		go worker(e.Url, e.Duration, e.Metrics, start, wg, e.Client) //Note: if a WaitGroup is explicitly passed into functions, it should be done by pointer.
 	}
 
 	wg.Wait()
