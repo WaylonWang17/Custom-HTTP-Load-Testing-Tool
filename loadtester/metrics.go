@@ -85,9 +85,9 @@ func (m *Metrics) ComputeBasicLatencyStats() (avg time.Duration, min time.Durati
 	slices.Sort(latenciesCopy)
 
 	//get avg, min, max for latency
-	avg = sum/time.Duration(len(latenciesCopy))
-	min = latenciesCopy[0]
-	max = latenciesCopy[len(latenciesCopy)-1]
+	avg = sum/time.Duration(len(latenciesCopy)) //avg latency
+	min = latenciesCopy[0] //fastest latency
+	max = latenciesCopy[len(latenciesCopy)-1] //slowest latency
 
 	return avg, min, max
 }
