@@ -92,8 +92,38 @@ func (m *Metrics) ComputeBasicLatencyStats() (avg time.Duration, min time.Durati
 	return avg, min, max
 }
 
+func (m *Metrics) ComputeLatencyPercentiles() (p50 time.Duration, p90 time.Duration, p95 time.Duration, p99 time.Duration){
+	//computes latency stats (p50 = 50% of requests are faster than this value, p90 = 90% of requests are faster than this value, etc...)
+	m.mu.Lock()
+	latenciesCopy := append([]time.Duration(nil), m.latencies...)	
+	m.mu.Unlock()
+
+	if len(latenciesCopy) == 0{
+		return 0, 0, 0, 0
+	}
+
+	slices.Sort(latenciesCopy)
+
+	n := len(latenciesCopy)
+	
+	//get indices
+	i50 := int(0.50 * float64(n-1))
+	i90 := int(0.90 * float64(n-1))
+	i95 := int(0.95 * float64(n-1))
+	i99 := int(0.99 * float64(n-1))	
+
+	//assign results
+	p50 = latenciesCopy[i50]
+	p90 = latenciesCopy[i90]
+	p95 = latenciesCopy[i95]
+	p99 = latenciesCopy[i99]
+
+	return p50, p90, p95, p99
+}
+
 func (m *Metrics) PrintSummary() {
 	//prints summary with success, fail, and total
 	avg, min, max := m.ComputeBasicLatencyStats()
-	fmt.Printf(" Success: %d\n Fail: %d\n Total: %d\n AVG: %v\n MIN: %v\n MAX: %v\n", m.success, m.fail, m.total, avg, min, max)
+	p50, p90, p95, p99 := m.ComputeLatencyPercentiles()
+	fmt.Printf(" Success: %d\n Fail: %d\n Total: %d\n\nLatency Stats:\n AVG: %v\n MIN: %v\n MAX: %v\n P50: %v\n P90: %v\n P95: %v\n P99: %v\n", m.success, m.fail, m.total, avg, min, max, p50, p90, p95, p99)
 }
