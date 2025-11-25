@@ -55,7 +55,7 @@ func worker(url string, duration time.Duration, m *Metrics, start time.Time, wg 
 		
 		reqEnd := time.Now()
 
-		latency := reqEnd.Sub(reqStart)
+		latency := reqEnd.Sub(reqStart) //end time - start time = latency
 
 		resp.Body.Close()
 
