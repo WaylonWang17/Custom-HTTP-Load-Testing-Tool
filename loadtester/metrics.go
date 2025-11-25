@@ -94,5 +94,6 @@ func (m *Metrics) ComputeBasicLatencyStats() (avg time.Duration, min time.Durati
 
 func (m *Metrics) PrintSummary() {
 	//prints summary with success, fail, and total
-	fmt.Printf("Success: %d | Fail: %d | Total: %d", m.success, m.fail, m.total)
+	avg, min, max := m.ComputeBasicLatencyStats()
+	fmt.Printf(" Success: %d\n Fail: %d\n Total: %d\n AVG: %v\n MIN: %v\n MAX: %v\n", m.success, m.fail, m.total, avg, min, max)
 }
