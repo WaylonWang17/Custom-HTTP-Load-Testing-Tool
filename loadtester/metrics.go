@@ -29,6 +29,7 @@ import (
 	"fmt"
 	"sync"
 	"time"
+	"slices"
 )
 type Metrics struct{
 	mu sync.Mutex //mutual exclusion lock so only one goroutine at a time can update shared data
@@ -59,6 +60,36 @@ func (m *Metrics) RecordLatency(latency time.Duration){
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.latencies = append(m.latencies, latency)
+}
+
+func (m *Metrics) ComputeBasicLatencyStats() (avg time.Duration, min time.Duration, max time.Duration){
+	//declaring avg, min, max at top of function
+	m.mu.Lock()
+
+	//safe copy
+	latenciesCopy := append([]time.Duration(nil), m.latencies...)	
+
+	m.mu.Unlock()
+
+	//edge case if slice is empty
+	if len(latenciesCopy) == 0{
+		return 0,0,0
+	}
+	
+	var sum time.Duration = 0
+
+	for i := 0; i < len(latenciesCopy); i++{
+		sum = sum + latenciesCopy[i]
+	}
+
+	slices.Sort(latenciesCopy)
+
+	//get avg, min, max for latency
+	avg = sum/time.Duration(len(latenciesCopy))
+	min = latenciesCopy[0]
+	max = latenciesCopy[len(latenciesCopy)-1]
+
+	return avg, min, max
 }
 
 func (m *Metrics) PrintSummary() {
