@@ -121,9 +121,37 @@ func (m *Metrics) ComputeLatencyPercentiles() (p50 time.Duration, p90 time.Durat
 	return p50, p90, p95, p99
 }
 
-func (m *Metrics) PrintSummary() {
+func (m *Metrics) ComputeRPS(duration time.Duration) (RPS float64){
+	RPS = float64(m.total)/duration.Seconds()
+	return RPS
+}
+
+func (m *Metrics) PrintSummary(duration time.Duration) {
 	//prints summary with success, fail, and total
 	avg, min, max := m.ComputeBasicLatencyStats()
 	p50, p90, p95, p99 := m.ComputeLatencyPercentiles()
-	fmt.Printf(" Success: %d\n Fail: %d\n Total: %d\n\nLatency Stats:\n AVG: %v\n MIN: %v\n MAX: %v\n P50: %v\n P90: %v\n P95: %v\n P99: %v\n", m.success, m.fail, m.total, avg, min, max, p50, p90, p95, p99)
+	rps := m.ComputeRPS(duration)
+
+	//convert to ms so we can round to 2 decimals
+	avgMS := float64(avg) / float64(time.Millisecond)
+	minMS := float64(min) / float64(time.Millisecond)
+	maxMS := float64(max) / float64(time.Millisecond)
+	p50MS := float64(p50) / float64(time.Millisecond)
+	p90MS := float64(p90) / float64(time.Millisecond)
+	p95MS := float64(p95) / float64(time.Millisecond)
+	p99MS := float64(p99) / float64(time.Millisecond)
+
+	//print results
+	fmt.Printf(" Success: %d\n Fail: %d\n Total: %d\n\n", m.success, m.fail, m.total)
+
+	fmt.Println("Latency Stats:")
+	fmt.Printf(" AVG: %.2f ms\n", avgMS)
+	fmt.Printf(" MIN: %.2f ms\n", minMS)
+	fmt.Printf(" MAX: %.2f ms\n", maxMS)
+	fmt.Printf(" P50: %.2f ms\n", p50MS)
+	fmt.Printf(" P90: %.2f ms\n", p90MS)
+	fmt.Printf(" P95: %.2f ms\n", p95MS)
+	fmt.Printf(" P99: %.2f ms\n", p99MS)
+
+	fmt.Printf(" RPS: %.2f\n", rps)
 }

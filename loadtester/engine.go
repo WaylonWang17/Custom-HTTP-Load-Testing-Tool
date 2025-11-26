@@ -54,5 +54,5 @@ func (e *Engine) Run() {
 
 func (e *Engine) PrintSummary() {
 	//engine has its own print summary since it orchestrates the whole thing so we're ensuring encapsulation here
-	e.Metrics.PrintSummary()
+	e.Metrics.PrintSummary(e.Duration)
 }
