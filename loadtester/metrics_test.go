@@ -149,7 +149,6 @@ func TestComputeLatencyPercentiles_Stress(t *testing.T){
 	expectedP95 := 181*time.Millisecond
 	expectedP99 := 181*time.Millisecond
 
-
 	m := Metrics{}
 
 	m.RecordLatency(100*time.Millisecond)
