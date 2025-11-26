@@ -122,6 +122,11 @@ func (m *Metrics) ComputeLatencyPercentiles() (p50 time.Duration, p90 time.Durat
 }
 
 func (m *Metrics) ComputeRPS(duration time.Duration) (RPS float64){
+	//calculates rps
+	if duration.Seconds() == 0{
+		return 0
+	}
+
 	RPS = float64(m.total)/duration.Seconds()
 	return RPS
 }
