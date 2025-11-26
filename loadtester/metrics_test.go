@@ -183,3 +183,51 @@ func TestComputeLatencyPercentiles_Stress(t *testing.T){
         t.Errorf("p99: expected %v, got %v", expectedP99, p99)
     }
 }
+
+func TestComputeRPS(t *testing.T){
+	//tests rps function simple case
+	m := Metrics{}
+
+	m.total = 1000
+	duration := 5*time.Second
+	
+	expectedRPS := 200.0
+
+	RPS := m.ComputeRPS(duration)
+
+	if expectedRPS != RPS{
+		t.Errorf("RPS: expected %v, got %v", expectedRPS, RPS)
+	}
+}
+
+func TestComputeRPS_ZeroCase(t *testing.T){
+	//tests rps function's division by 0 case
+	m := Metrics{}
+
+	m.total = 1000
+	duration := 0*time.Second
+
+	expectedRPS := 0.0
+
+	RPS := m.ComputeRPS(duration)
+
+	if expectedRPS != RPS{
+		t.Errorf("RPS: expected %v, got %v", expectedRPS, RPS)	
+	}
+}
+
+func TestComputeRPS_SmallDuration(t *testing.T){
+	//tests rps function with small duration
+	m := Metrics{}
+
+	m.total = 1000
+	duration := 100*time.Millisecond
+
+	expectedRPS := 10000.0
+
+	RPS := m.ComputeRPS(duration)
+
+	if expectedRPS != RPS{
+		t.Errorf("RPS: expected %v, got %v", expectedRPS, RPS)	
+	}
+}
