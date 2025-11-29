@@ -13,6 +13,7 @@ type Engine struct {
 	Url         string
 	Metrics     *Metrics
 	Client 		*http.Client
+	Interval 	time.Duration
 }
 
 func (e *Engine) Run() {

@@ -33,6 +33,7 @@ func main(){
 	userPtr := flag.Int("users", 1, "# of vus")
 	durationPtr := flag.String("duration", "0", "test duration")
 	urlPtr := flag.String("url", "", "target URL")
+	rpsPtr := flag.Int("rps", 0, "rps for conversion")
 
 	flag.Parse()
 
@@ -41,10 +42,19 @@ func main(){
 		panic(err)
 	}
 
+	if *rpsPtr < 0{
+		panic(err)
+	}
+
+	rps := *rpsPtr
+
+	//convert RPS to Interval
+	interval := time.Second/time.Duration(rps)
+
 	//creating new engine struct value, gets that engines memory, and assigns it to "engine"
 	//&loadtester.Metrics => new struct with total = 0, success = 0, fail = 0
 	//both engine and metrics are type loadtester since that's the package they're in 
-	engine := &loadtester.Engine{Users: *userPtr, Duration: duration, Url: *urlPtr, Metrics: &loadtester.Metrics{}, Client: client} //field names "users", "duration", etc so the order of fields are the exact same as the struct
+	engine := &loadtester.Engine{Users: *userPtr, Duration: duration, Url: *urlPtr, Metrics: &loadtester.Metrics{}, Client: client, Interval: interval} //field names "users", "duration", etc so the order of fields are the exact same as the struct
 
 	//runs engine and prints summary
 	engine.Run()
