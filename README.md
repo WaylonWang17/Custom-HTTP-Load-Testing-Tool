@@ -18,3 +18,10 @@ Next steps:
 - add error breakdown (http 400/500/timeout/conn refused/etc)
 - add csv or json export
 - print each api with stats
+
+Features:
+- Success/Fail
+- AVG/MIN/MAX
+- P50/P90/P95/P99
+- concurrent model
+  
