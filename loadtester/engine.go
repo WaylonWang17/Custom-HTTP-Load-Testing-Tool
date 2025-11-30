@@ -23,7 +23,7 @@ func (e *Engine) Run() {
 
 	for user := 0; user < e.Users; user++{
 		wg.Add(1)
-		go worker(e.Url, e.Duration, e.Metrics, start, wg, e.Client) //Note: if a WaitGroup is explicitly passed into functions, it should be done by pointer.
+		go worker(e.Url, e.Duration, e.Metrics, start, wg, e.Client, e.Interval) //Note: if a WaitGroup is explicitly passed into functions, it should be done by pointer.
 	}
 
 	wg.Wait()

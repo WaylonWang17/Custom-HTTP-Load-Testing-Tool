@@ -6,7 +6,7 @@ import(
 	"net/http"
 )
 
-func worker(url string, duration time.Duration, m *Metrics, start time.Time, wg *sync.WaitGroup, client *http.Client) {
+func worker(url string, duration time.Duration, m *Metrics, start time.Time, wg *sync.WaitGroup, client *http.Client, interval time.Duration) {
 	//keep performing get requests while start time does not exceed duration and count successes and fails
 	defer wg.Done()
 
@@ -39,5 +39,7 @@ func worker(url string, duration time.Duration, m *Metrics, start time.Time, wg 
 		resp.Body.Close()
 
 		m.RecordLatency(latency)
+
+		time.Sleep(interval)//constant rate limiting for workers 
 	}
 }

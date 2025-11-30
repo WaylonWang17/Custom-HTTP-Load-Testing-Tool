@@ -8,6 +8,8 @@ import (
 	"net"
 )
 
+//currently tests concurrent users, duration, rps
+
 func main(){
 	//upgrades client from default to custom by looking under hood (transport)
 	client := &http.Client{
@@ -42,14 +44,23 @@ func main(){
 		panic(err)
 	}
 
-	if *rpsPtr < 0{
-		panic(err)
+	//division by 0 check
+	if *rpsPtr <= 0{
+    	panic("rps must be > 0")
 	}
 
+	//calculates rps per worker 
 	rps := *rpsPtr
+	users := *userPtr
+	rpsPerWorker := int(float64(rps)/float64(users))
 
-	//convert RPS to Interval
-	interval := time.Second/time.Duration(rps)
+	//if less than 1 set to 1 worker
+	if rpsPerWorker < 1{
+		rpsPerWorker = 1
+	}
+
+	//convert RPS to Interval (time.second = 1,000,000,000 ns and time.Duration turns 10 rps -> 10 ns)
+	interval := time.Second/time.Duration(rpsPerWorker)
 
 	//creating new engine struct value, gets that engines memory, and assigns it to "engine"
 	//&loadtester.Metrics => new struct with total = 0, success = 0, fail = 0
