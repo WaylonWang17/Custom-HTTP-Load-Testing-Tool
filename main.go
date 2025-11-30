@@ -8,6 +8,8 @@ import (
 	"net"
 )
 
+//currently tests concurrent users, duration, rps
+
 func main(){
 	//upgrades client from default to custom by looking under hood (transport)
 	client := &http.Client{
@@ -33,6 +35,7 @@ func main(){
 	userPtr := flag.Int("users", 1, "# of vus")
 	durationPtr := flag.String("duration", "0", "test duration")
 	urlPtr := flag.String("url", "", "target URL")
+	rpsPtr := flag.Int("rps", 0, "rps for conversion")
 
 	flag.Parse()
 
@@ -41,10 +44,28 @@ func main(){
 		panic(err)
 	}
 
+	//division by 0 check
+	if *rpsPtr <= 0{
+    	panic("rps must be > 0")
+	}
+
+	//calculates rps per worker 
+	rps := *rpsPtr
+	users := *userPtr
+	rpsPerWorker := int(float64(rps)/float64(users))
+
+	//if less than 1 set to 1 worker
+	if rpsPerWorker < 1{
+		rpsPerWorker = 1
+	}
+
+	//convert RPS to Interval (time.second = 1,000,000,000 ns and time.Duration turns 10 rps -> 10 ns)
+	interval := time.Second/time.Duration(rpsPerWorker)
+
 	//creating new engine struct value, gets that engines memory, and assigns it to "engine"
 	//&loadtester.Metrics => new struct with total = 0, success = 0, fail = 0
 	//both engine and metrics are type loadtester since that's the package they're in 
-	engine := &loadtester.Engine{Users: *userPtr, Duration: duration, Url: *urlPtr, Metrics: &loadtester.Metrics{}, Client: client} //field names "users", "duration", etc so the order of fields are the exact same as the struct
+	engine := &loadtester.Engine{Users: *userPtr, Duration: duration, Url: *urlPtr, Metrics: &loadtester.Metrics{}, Client: client, Interval: interval} //field names "users", "duration", etc so the order of fields are the exact same as the struct
 
 	//runs engine and prints summary
 	engine.Run()
