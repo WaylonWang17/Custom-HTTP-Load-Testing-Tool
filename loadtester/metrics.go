@@ -133,5 +133,5 @@ func (m *Metrics) PrintSummary(duration time.Duration) {
 	fmt.Printf(" P95: %.2f ms\n", p95MS)
 	fmt.Printf(" P99: %.2f ms\n", p99MS)
 
-	fmt.Printf(" RPS: %.2f\n", rps)
+	fmt.Printf(" RPS: %.2f\n", rps) //actual rps load test achieved
 }
