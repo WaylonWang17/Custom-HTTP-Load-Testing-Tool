@@ -37,25 +37,17 @@ func main(){
 	durationPtr := flag.Duration("duration", 0, "test duration")
 	urlPtr := flag.String("url", "", "target URL")
 
-	//token bucket flags
-	fillRatePtr := flag.Int("fill rate", 1, "rate at which tokens are added (tokens/second)")
-	capacityPtr := flag.Int("capacity", 1, "max tokens in bucket (bucket capacity)")
-
 	flag.Parse()
 
 	//dereference pointers
 	users := *userPtr
 	duration := *durationPtr
 	url := *urlPtr
-	fillRate := *fillRatePtr
-	capacity := *capacityPtr
 
 	//url cant be empty
 	if url == ""{
 		fmt.Println("Error is empty!")
 	}
-
-	rateLimiter := &loadtester.TokenBucket{FillRate: fillRate, Capacity: capacity}
 
 	//creating new engine struct value, gets that engines memory, and assigns it to "engine"
 	//&loadtester.Metrics => new struct with total = 0, success = 0, fail = 0
