@@ -54,6 +54,9 @@ func main(){
 	//both engine and metrics are type loadtester since that's the package they're in 
 	engine := &loadtester.Engine{Users: users, Duration: duration, Url: url, Metrics: &loadtester.Metrics{}, Client: client} //field names "users", "duration", etc so the order of fields are the exact same as the struct
 
+	//starts server
+	loadtester.StartMetricsServer(engine.Metrics)
+
 	//runs engine and prints summary
 	engine.Run()
 	engine.PrintSummary()
