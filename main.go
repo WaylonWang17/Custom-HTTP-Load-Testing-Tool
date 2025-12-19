@@ -6,9 +6,10 @@ import (
 	"net/http"
 	"time"
 	"net"
+	"fmt"
 )
 
-//currently tests concurrent users, duration, rps
+//currently tests concurrent users, duration, and per worker interval rps rate limiting
 
 func main(){
 	//upgrades client from default to custom by looking under hood (transport)
@@ -33,39 +34,25 @@ func main(){
 
 	//parses flags
 	userPtr := flag.Int("users", 1, "# of vus")
-	durationPtr := flag.String("duration", "0", "test duration")
+	durationPtr := flag.Duration("duration", 0, "test duration")
 	urlPtr := flag.String("url", "", "target URL")
-	rpsPtr := flag.Int("rps", 0, "rps for conversion")
 
 	flag.Parse()
 
-	duration, err := time.ParseDuration(*durationPtr)
-	if err != nil{
-		panic(err)
-	}
-
-	//division by 0 check
-	if *rpsPtr <= 0{
-    	panic("rps must be > 0")
-	}
-
-	//calculates rps per worker 
-	rps := *rpsPtr
+	//dereference pointers
 	users := *userPtr
-	rpsPerWorker := int(float64(rps)/float64(users))
+	duration := *durationPtr
+	url := *urlPtr
 
-	//if less than 1 set to 1 worker
-	if rpsPerWorker < 1{
-		rpsPerWorker = 1
+	//url cant be empty
+	if url == ""{
+		fmt.Println("Error is empty!")
 	}
-
-	//convert RPS to Interval (time.second = 1,000,000,000 ns and time.Duration turns 10 rps -> 10 ns)
-	interval := time.Second/time.Duration(rpsPerWorker)
 
 	//creating new engine struct value, gets that engines memory, and assigns it to "engine"
 	//&loadtester.Metrics => new struct with total = 0, success = 0, fail = 0
 	//both engine and metrics are type loadtester since that's the package they're in 
-	engine := &loadtester.Engine{Users: *userPtr, Duration: duration, Url: *urlPtr, Metrics: &loadtester.Metrics{}, Client: client, Interval: interval} //field names "users", "duration", etc so the order of fields are the exact same as the struct
+	engine := &loadtester.Engine{Users: users, Duration: duration, Url: url, Metrics: &loadtester.Metrics{}, Client: client} //field names "users", "duration", etc so the order of fields are the exact same as the struct
 
 	//runs engine and prints summary
 	engine.Run()
