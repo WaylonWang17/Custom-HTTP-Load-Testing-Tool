@@ -13,7 +13,7 @@ func worker(url string, duration time.Duration, m *Metrics, start time.Time, wg 
 	for time.Since(start) < duration{
 		req, err := http.NewRequest("GET", url, nil)
 		if err != nil{
-			m.Fail()
+			m.Fails()
 			continue
 		}
 
@@ -22,14 +22,14 @@ func worker(url string, duration time.Duration, m *Metrics, start time.Time, wg 
 		resp, err := client.Do(req)
 
 		if err != nil {
-            m.Fail()
+            m.Fails()
             continue
         }
 
 		if resp.StatusCode >= 400{
-			m.Fail()
+			m.Fails()
 		}else{
-			m.Success()
+			m.Successes()
 		}
 		
 		reqEnd := time.Now()
