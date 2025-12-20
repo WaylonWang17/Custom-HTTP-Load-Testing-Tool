@@ -8,33 +8,33 @@ import (
 )
 type Metrics struct{
 	mu sync.Mutex //mutual exclusion lock so only one goroutine at a time can update shared data
-	total int
-	success int
-	fail int
-	latencies []time.Duration
+	Total int
+	Success int
+	Fail int
+	Latencies []time.Duration
 }
 
-func (m *Metrics) Success(){
+func (m *Metrics) Successes(){
 	//increments success and total using lock to avoid race condition
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.success++
-	m.total++
+	m.Success++
+	m.Total++
 }
 
-func (m *Metrics) Fail() { 
+func (m *Metrics) Fails() { 
 	//increments fail and total using lock to avoid race condition
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.fail++
-	m.total++
+	m.Fail++
+	m.Total++
 }
 
 func (m *Metrics) RecordLatency(latency time.Duration){
 	//appends latency to latency slice
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.latencies = append(m.latencies, latency)
+	m.Latencies = append(m.Latencies, latency)
 }
 
 func (m *Metrics) ComputeBasicLatencyStats() (avg time.Duration, min time.Duration, max time.Duration){
@@ -42,7 +42,7 @@ func (m *Metrics) ComputeBasicLatencyStats() (avg time.Duration, min time.Durati
 	m.mu.Lock()
 
 	//safe copy
-	latenciesCopy := append([]time.Duration(nil), m.latencies...)	
+	latenciesCopy := append([]time.Duration(nil), m.Latencies...)	
 
 	m.mu.Unlock()
 
@@ -70,7 +70,7 @@ func (m *Metrics) ComputeBasicLatencyStats() (avg time.Duration, min time.Durati
 func (m *Metrics) ComputeLatencyPercentiles() (p50 time.Duration, p90 time.Duration, p95 time.Duration, p99 time.Duration){
 	//computes latency stats (p50 = 50% of requests are faster than this value, p90 = 90% of requests are faster than this value, etc...)
 	m.mu.Lock()
-	latenciesCopy := append([]time.Duration(nil), m.latencies...)	
+	latenciesCopy := append([]time.Duration(nil), m.Latencies...)	
 	m.mu.Unlock()
 
 	if len(latenciesCopy) == 0{
@@ -102,7 +102,7 @@ func (m *Metrics) ComputeRPS(duration time.Duration) (RPS float64){
 		return 0
 	}
 
-	RPS = float64(m.total)/duration.Seconds()
+	RPS = float64(m.Total)/duration.Seconds()
 	return RPS
 }
 
@@ -122,7 +122,7 @@ func (m *Metrics) PrintSummary(duration time.Duration) {
 	p99MS := float64(p99) / float64(time.Millisecond)
 
 	//print results
-	fmt.Printf(" Success: %d\n Fail: %d\n Total: %d\n\n", m.success, m.fail, m.total)
+	fmt.Printf(" Success: %d\n Fail: %d\n Total: %d\n\n", m.Success, m.Fail, m.Total)
 
 	fmt.Println("Latency Stats:")
 	fmt.Printf(" AVG: %.2f ms\n", avgMS)
