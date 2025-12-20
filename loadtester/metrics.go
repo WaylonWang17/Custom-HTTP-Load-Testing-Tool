@@ -12,6 +12,14 @@ type Metrics struct{
 	Success int
 	Fail int
 	latencies []time.Duration //lowercased so its not exported therefore not serialized
+
+	AvgMS float64
+	MinMS float64
+	MaxMS float64
+	P50MS float64
+	P90MS float64
+	P95MS float64
+	P99MS float64
 }
 
 func (m *Metrics) Successes(){
@@ -113,25 +121,25 @@ func (m *Metrics) PrintSummary(duration time.Duration) {
 	rps := m.ComputeRPS(duration)
 
 	//convert to ms so we can round to 2 decimals
-	avgMS := float64(avg) / float64(time.Millisecond)
-	minMS := float64(min) / float64(time.Millisecond)
-	maxMS := float64(max) / float64(time.Millisecond)
-	p50MS := float64(p50) / float64(time.Millisecond)
-	p90MS := float64(p90) / float64(time.Millisecond)
-	p95MS := float64(p95) / float64(time.Millisecond)
-	p99MS := float64(p99) / float64(time.Millisecond)
+	m.AvgMS = float64(avg) / float64(time.Millisecond)
+	m.MinMS = float64(min) / float64(time.Millisecond)
+	m.MaxMS = float64(max) / float64(time.Millisecond)
+	m.P50MS = float64(p50) / float64(time.Millisecond)
+	m.P90MS = float64(p90) / float64(time.Millisecond)
+	m.P95MS = float64(p95) / float64(time.Millisecond)
+	m.P99MS = float64(p99) / float64(time.Millisecond)
 
 	//print results
 	fmt.Printf(" Success: %d\n Fail: %d\n Total: %d\n\n", m.Success, m.Fail, m.Total)
 
 	fmt.Println("Latency Stats:")
-	fmt.Printf(" AVG: %.2f ms\n", avgMS)
-	fmt.Printf(" MIN: %.2f ms\n", minMS)
-	fmt.Printf(" MAX: %.2f ms\n", maxMS)
-	fmt.Printf(" P50: %.2f ms\n", p50MS)
-	fmt.Printf(" P90: %.2f ms\n", p90MS)
-	fmt.Printf(" P95: %.2f ms\n", p95MS)
-	fmt.Printf(" P99: %.2f ms\n", p99MS)
+	fmt.Printf(" AVG: %.2f ms\n", m.AvgMS)
+	fmt.Printf(" MIN: %.2f ms\n", m.MinMS)
+	fmt.Printf(" MAX: %.2f ms\n", m.MaxMS)
+	fmt.Printf(" P50: %.2f ms\n", m.P50MS)
+	fmt.Printf(" P90: %.2f ms\n", m.P90MS)
+	fmt.Printf(" P95: %.2f ms\n", m.P95MS)
+	fmt.Printf(" P99: %.2f ms\n", m.P99MS)
 
 	fmt.Printf(" RPS: %.2f\n", rps) //actual rps load test achieved
 }
