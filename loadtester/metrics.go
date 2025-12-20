@@ -11,7 +11,7 @@ type Metrics struct{
 	Total int
 	Success int
 	Fail int
-	Latencies []time.Duration
+	latencies []time.Duration //lowercased so its not exported therefore not serialized
 }
 
 func (m *Metrics) Successes(){
@@ -34,7 +34,7 @@ func (m *Metrics) RecordLatency(latency time.Duration){
 	//appends latency to latency slice
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.Latencies = append(m.Latencies, latency)
+	m.latencies = append(m.latencies, latency)
 }
 
 func (m *Metrics) ComputeBasicLatencyStats() (avg time.Duration, min time.Duration, max time.Duration){
@@ -42,7 +42,7 @@ func (m *Metrics) ComputeBasicLatencyStats() (avg time.Duration, min time.Durati
 	m.mu.Lock()
 
 	//safe copy
-	latenciesCopy := append([]time.Duration(nil), m.Latencies...)	
+	latenciesCopy := append([]time.Duration(nil), m.latencies...)	
 
 	m.mu.Unlock()
 
@@ -70,7 +70,7 @@ func (m *Metrics) ComputeBasicLatencyStats() (avg time.Duration, min time.Durati
 func (m *Metrics) ComputeLatencyPercentiles() (p50 time.Duration, p90 time.Duration, p95 time.Duration, p99 time.Duration){
 	//computes latency stats (p50 = 50% of requests are faster than this value, p90 = 90% of requests are faster than this value, etc...)
 	m.mu.Lock()
-	latenciesCopy := append([]time.Duration(nil), m.Latencies...)	
+	latenciesCopy := append([]time.Duration(nil), m.latencies...)	
 	m.mu.Unlock()
 
 	if len(latenciesCopy) == 0{

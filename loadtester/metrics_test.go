@@ -188,7 +188,7 @@ func TestComputeRPS(t *testing.T){
 	//tests rps function simple case
 	m := Metrics{}
 
-	m.total = 1000
+	m.Total = 1000
 	duration := 5*time.Second
 	
 	expectedRPS := 200.0
@@ -204,7 +204,7 @@ func TestComputeRPS_ZeroCase(t *testing.T){
 	//tests rps function's division by 0 case
 	m := Metrics{}
 
-	m.total = 1000
+	m.Total = 1000
 	duration := 0*time.Second
 
 	expectedRPS := 0.0
@@ -220,7 +220,7 @@ func TestComputeRPS_SmallDuration(t *testing.T){
 	//tests rps function with small duration
 	m := Metrics{}
 
-	m.total = 1000
+	m.Total = 1000
 	duration := 100*time.Millisecond
 
 	expectedRPS := 10000.0
