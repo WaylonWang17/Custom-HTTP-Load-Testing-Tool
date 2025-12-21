@@ -8,18 +8,19 @@ import (
 )
 type Metrics struct{
 	mu sync.Mutex //mutual exclusion lock so only one goroutine at a time can update shared data
-	Total int
-	Success int
-	Fail int
+	Total int	`json:"total"`
+	Success int `json:"success"`
+	Fail int	`json:"fail"`
 	latencies []time.Duration //lowercased so its not exported therefore not serialized
 
-	AvgMS float64
-	MinMS float64
-	MaxMS float64
-	P50MS float64
-	P90MS float64
-	P95MS float64
-	P99MS float64
+	RPS	float64 `json:"rps"`
+	AvgMS float64 `json:"avg"`
+	MinMS float64 `json:"min"`
+	MaxMS float64 `json:"max"`
+	P50MS float64 `json:"p50"`
+	P90MS float64 `json:"p90"`
+	P95MS float64 `json:"p95"`
+	P99MS float64 `json:"p99"`
 }
 
 func (m *Metrics) Successes(){
@@ -118,7 +119,7 @@ func (m *Metrics) PrintSummary(duration time.Duration) {
 	//prints summary with success, fail, and total
 	avg, min, max := m.ComputeBasicLatencyStats()
 	p50, p90, p95, p99 := m.ComputeLatencyPercentiles()
-	rps := m.ComputeRPS(duration)
+	m.RPS = m.ComputeRPS(duration)
 
 	//convert to ms so we can round to 2 decimals
 	m.AvgMS = float64(avg) / float64(time.Millisecond)
@@ -141,5 +142,5 @@ func (m *Metrics) PrintSummary(duration time.Duration) {
 	fmt.Printf(" P95: %.2f ms\n", m.P95MS)
 	fmt.Printf(" P99: %.2f ms\n", m.P99MS)
 
-	fmt.Printf(" RPS: %.2f\n", rps) //actual rps load test achieved
+	fmt.Printf(" RPS: %.2f\n", m.RPS) //actual rps load test achieved
 }
