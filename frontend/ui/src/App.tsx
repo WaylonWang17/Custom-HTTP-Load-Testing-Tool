@@ -20,20 +20,33 @@ function App() {
   const [metrics, setMetrics] = useState<Metrics | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  //auto refreshes page with metrics
   useEffect(() => {
-    fetch("/api/metrics")
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`)
-        }
-        return res.json()
-      })
-      .then((data: Metrics) => {
-        setMetrics(data)
-      })
-      .catch((err) => {
-        setError(err.message)
-      })
+    const fetchMetrics = () => {
+      fetch("/api/metrics")
+        .then((res) => {
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`)
+          }
+          return res.json()
+        })
+        .then((data: Metrics) => {
+          setMetrics(data)
+          setError(null)
+        })
+        .catch((err) => {
+          setError(err.message)
+        })
+    }
+
+    // fetch immediately
+    fetchMetrics()
+
+    // then fetch every 1 second
+    const intervalId = setInterval(fetchMetrics, 1000)
+
+    // cleanup when component unmounts
+    return () => clearInterval(intervalId)
   }, [])
 
   if (error) {
