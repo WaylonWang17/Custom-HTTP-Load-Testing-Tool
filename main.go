@@ -61,7 +61,7 @@ func main(){
 	engine.Run()
 	engine.PrintSummary()
 
-	fmt.Println("Load test finished. Metrics server still running at http://localhost:8080/metrics")
+	fmt.Println("Load test finished. Metrics server still running at http://localhost:8080/api/metrics")
 	select {}
 }
 
