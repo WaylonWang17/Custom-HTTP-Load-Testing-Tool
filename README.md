@@ -1,5 +1,9 @@
 # My-Load-Tester
 
+Demo:
+https://github.com/user-attachments/assets/c0851ea2-dc72-4077-bc7c-f92364a25cbf
+
+
 current ideas
 - mini load tester
 - chat server 
